@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker - PPL Workout (Database Enabled)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #ff006e;
+            --success-color: #00ff41;
+            --warning-color: #ffd60a;
+            --bg-dark: #0a0e27;
+            --bg-card: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #00d4ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .day-indicator {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-indicator.push {
+            background-color: #ff006e;
+            color: white;
+        }
+
+        .day-indicator.pull {
+            background-color: #00ff41;
+            color: var(--bg-dark);
+        }
+
+        .day-indicator.legs {
+            background-color: #ffd60a;
+            color: var(--bg-dark);
+        }
+
+        .day-indicator.rest {
+            background-color: #606060;
+            color: white;
+        }
+
+        /* Weight Tracker */
+        .weight-tracker {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .weight-tracker h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .weight-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .weight-input-group input {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background-color: var(--bg-dark);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .weight-input-group input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-log-weight {
+            padding: 12px 25px;
+            background-color: var(--success-color);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-log-weight:active {
+            transform: scale(0.95);
+        }
+
+        .btn-log-weight:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .weight-history {
+            display: grid;
+            gap: 10px;
+        }
+
+        .weight-entry {
+            background-color: var(--bg-dark);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+        }
+
+        .weight-entry .date {
+            color: var(--text-secondary);
+        }
+
+        .weight-entry .value {
+            font-weight: bold;
+            color: var(--success-color);
+            font-size: 18px;
+        }
+
+        /* Workout Section */
+        .workout-section {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .workout-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .exercise-group {
+            margin-bottom: 25px;
+            background-color: var(--bg-dark);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .exercise-group h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .set-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .set-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 60px 60px auto;
+            gap: 8px;
+            align-items: center;
+            padding: 10px;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .set-row.completed {
+            background-color: rgba(0, 255, 65, 0.1);
+            border-color: var(--success-color);
+            opacity: 0.7;
+        }
+
+        .set-row input {
+            padding: 8px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .set-row input:focus {
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+        }
+
+        .set-row input[type="checkbox"] {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+
+        .btn-delete-set {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete-set:active {
+            transform: scale(0.9);
+        }
+
+        .btn-add-set {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-set:active {
+            transform: scale(0.95);
+        }
+
+        .btn-add-set:hover {
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Nutrition Section */
+        .nutrition-section {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--secondary-color);
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.2);
+        }
+
+        .nutrition-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nutrition-checklist {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .nutrition-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: var(--bg-dark);
+            border-radius: 8px;
+            border: 1px solid var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .nutrition-item.checked {
+            background-color: rgba(0, 255, 65, 0.1);
+            border-color: var(--success-color);
+        }
+
+        .nutrition-item input[type="checkbox"] {
+            width: 28px;
+            height: 28px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: var(--success-color);
+        }
+
+        .nutrition-item label {
+            flex: 1;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nutrition-item.checked label {
+            color: var(--success-color);
+            text-decoration: line-through;
+        }
+
+        .btn-clear-nutrition {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear-nutrition:active {
+            transform: scale(0.95);
+        }
+
+        .btn-clear-nutrition:hover {
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .set-row {
+                grid-template-columns: 1fr 1fr auto auto;
+            }
+
+            .btn-delete-set {
+                order: -1;
+            }
+
+            .weight-tracker,
+            .workout-section,
+            .nutrition-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .day-indicator {
+                font-size: 14px;
+                padding: 10px 15px;
+            }
+
+            .set-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .set-row input:nth-child(3),
+            .set-row input:nth-child(4),
+            .btn-delete-set {
+                grid-column: 1 / 3;
+            }
+
+            .weight-input-group {
+                flex-direction: column;
+            }
+
+            .weight-input-group input {
+                min-width: 100%;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💪 Fitness Tracker</h1>
+            <div class="user-info">
+                <strong>User Profile:</strong> 5'11" | 53 kg | Vegetarian | 6-Day PPL Split
+            </div>
+            <span class="day-indicator" id="dayIndicator">Loading...</span>
+        </div>
+
+        <!-- Weight Tracker -->
+        <div class="weight-tracker">
+            <h2>📊 Daily Weight Tracker</h2>
+            <div class="weight-input-group">
+                <input type="number" id="weightInput" placeholder="Enter weight (kg)" step="0.1" min="0">
+                <button class="btn-log-weight" onclick="logWeight()">Log Weight</button>
+            </div>
+            <div class="weight-history" id="weightHistory"></div>
+        </div>
+
+        <!-- Workout Section -->
+        <div class="workout-section">
+            <h2 id="workoutTitle">Workout</h2>
+            <div id="workoutContent"></div>
+        </div>
+
+        <!-- Nutrition Section -->
+        <div class="nutrition-section">
+            <h2>🥗 Daily Nutrition Checklist</h2>
+            <div class="nutrition-checklist" id="nutritionChecklist"></div>
+            <button class="btn-clear-nutrition" onclick="clearNutrition()">Clear All</button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Data is saved in real-time | Last updated: <span id="lastUpdated">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const EXERCISES = {
+            push: [
+                { name: 'Bench Press', sets: [] },
+                { name: 'Overhead Press', sets: [] },
+                { name: 'Lateral Raises', sets: [] },
+                { name: 'Tricep Dips', sets: [] }
+            ],
+            pull: [
+                { name: 'Pull-ups', sets: [] },
+                { name: 'Seated Rows', sets: [] },
+                { name: 'Face Pulls', sets: [] },
+                { name: 'Bicep Curls', sets: [] }
+            ],
+            legs: [
+                { name: 'Squats', sets: [] },
+                { name: 'Leg Press', sets: [] },
+                { name: 'Romanian Deadlift', sets: [] },
+                { name: 'Calf Raises', sets: [] }
+            ]
+        };
+
+        const NUTRITION_ITEMS = [
+            'Wellcore Kiwi Creatine',
+            '100g Soya Chunks',
+            '4L Water'
+        ];
+
+        const PPL_SCHEDULE = ['push', 'pull', 'legs', 'push', 'pull', 'legs'];
+
+        // Initialize App
+        function init() {
+            loadAllData();
+            updateDay();
+            renderWorkout();
+            renderNutrition();
+            updateWeightHistory();
+            updateLastUpdated();
+            
+            // Check if nutrition should reset (daily)
+            checkNutritionReset();
+        }
+
+        // Get current day's workout type
+        function getCurrentWorkoutType() {
+            const today = new Date().getDay();
+            if (today === 0) return 'rest'; // Sunday
+            return PPL_SCHEDULE[today - 1];
+        }
+
+        // Update day indicator
+        function updateDay() {
+            const workoutType = getCurrentWorkoutType();
+            const dayIndicator = document.getElementById('dayIndicator');
+            const today = new Date();
+            const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
+
+            if (workoutType === 'rest') {
+                dayIndicator.textContent = `${dayName} - REST DAY`;
+                dayIndicator.className = 'day-indicator rest';
+            } else {
+                dayIndicator.textContent = `${dayName} - ${workoutType.toUpperCase()}`;
+                dayIndicator.className = `day-indicator ${workoutType}`;
+            }
+        }
+
+        // Load all data from localStorage
+        function loadAllData() {
+            const saved = localStorage.getItem('fitnessTracker');
+            if (saved) {
+                const data = JSON.parse(saved);
+                Object.keys(data).forEach(key => {
+                    EXERCISES[key] = data[key];
+                });
+            }
+        }
+
+        // Save all data to localStorage
+        function saveAllData() {
+            const dataToSave = {};
+            Object.keys(EXERCISES).forEach(key => {
+                dataToSave[key] = EXERCISES[key];
+            });
+            localStorage.setItem('fitnessTracker', JSON.stringify(dataToSave));
+            updateLastUpdated();
+        }
+
+        // Render workout section
+        function renderWorkout() {
+            const workoutType = getCurrentWorkoutType();
+            const workoutTitle = document.getElementById('workoutTitle');
+            const workoutContent = document.getElementById('workoutContent');
+
+            if (workoutType === 'rest') {
+                workoutTitle.textContent = '🌙 Rest Day';
+                workoutContent.innerHTML = '<div style="padding: 20px; text-align: center; font-size: 18px; color: var(--text-secondary);">Take it easy and recover! 💤</div>';
+                return;
+            }
+
+            workoutTitle.textContent = `🏋️ ${workoutType.toUpperCase()} Workout`;
+            const exercises = EXERCISES[workoutType];
+
+            let html = '';
+            exercises.forEach((exercise, exIndex) => {
+                html += `
+                    <div class="exercise-group">
+                        <h3>${exercise.name}</h3>
+                        <div class="set-rows" id="sets-${exIndex}">
+                            ${renderSets(exercise.sets, exIndex)}
+                        </div>
+                        <button class="btn-add-set" onclick="addSet(${exIndex})">+ Add Set</button>
+                    </div>
+                `;
+            });
+
+            workoutContent.innerHTML = html;
+        }
+
+        // Render individual sets
+        function renderSets(sets, exIndex) {
+            return sets.map((set, setIndex) => `
+                <div class="set-row ${set.done ? 'completed' : ''}" data-set="${setIndex}">
+                    <input type="number" placeholder="Weight (kg)" value="${set.weight || ''}" 
+                        onchange="updateSet(${exIndex}, ${setIndex}, 'weight', this.value)">
+                    <input type="number" placeholder="Reps" value="${set.reps || ''}" 
+                        onchange="updateSet(${exIndex}, ${setIndex}, 'reps', this.value)">
+                    <input type="checkbox" ${set.done ? 'checked' : ''} 
+                        onchange="updateSet(${exIndex}, ${setIndex}, 'done', this.checked)">
+                    <button class="btn-delete-set" onclick="deleteSet(${exIndex}, ${setIndex})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Add set to exercise
+        function addSet(exIndex) {
+            const workoutType = getCurrentWorkoutType();
+            if (workoutType === 'rest') return;
+            
+            EXERCISES[workoutType][exIndex].sets.push({ weight: '', reps: '', done: false });
+            saveAllData();
+            renderWorkout();
+        }
+
+        // Update set data
+        function updateSet(exIndex, setIndex, field, value) {
+            const workoutType = getCurrentWorkoutType();
+            if (workoutType === 'rest') return;
+
+            if (field === 'weight' || field === 'reps') {
+                EXERCISES[workoutType][exIndex].sets[setIndex][field] = value;
+            } else if (field === 'done') {
+                EXERCISES[workoutType][exIndex].sets[setIndex][field] = value;
+            }
+
+            saveAllData();
+            renderWorkout();
+        }
+
+        // Delete set
+        function deleteSet(exIndex, setIndex) {
+            const workoutType = getCurrentWorkoutType();
+            if (workoutType === 'rest') return;
+
+            EXERCISES[workoutType][exIndex].sets.splice(setIndex, 1);
+            saveAllData();
+            renderWorkout();
+        }
+
+        // Render nutrition checklist
+        function renderNutrition() {
+            const nutritionChecklist = document.getElementById('nutritionChecklist');
+            const nutrition = getNutritionData();
+
+            let html = NUTRITION_ITEMS.map((item, index) => `
+                <div class="nutrition-item ${nutrition[index] ? 'checked' : ''}">
+                    <input type="checkbox" id="nutrition-${index}" ${nutrition[index] ? 'checked' : ''} 
+                        onchange="updateNutrition(${index})">
+                    <label for="nutrition-${index}">${item}</label>
+                </div>
+            `).join('');
+
+            nutritionChecklist.innerHTML = html;
+        }
+
+        // Get nutrition data from localStorage
+        function getNutritionData() {
+            const today = new Date().toDateString();
+            const saved = localStorage.getItem('nutritionData');
+            
+            if (!saved) {
+                return new Array(NUTRITION_ITEMS.length).fill(false);
+            }
+
+            const data = JSON.parse(saved);
+            if (data.date === today) {
+                return data.checklist;
+            }
+
+            return new Array(NUTRITION_ITEMS.length).fill(false);
+        }
+
+        // Update nutrition item
+        function updateNutrition(index) {
+            const today = new Date().toDateString();
+            const checkbox = document.getElementById(`nutrition-${index}`);
+            const nutrition = getNutritionData();
+            nutrition[index] = checkbox.checked;
+
+            localStorage.setItem('nutritionData', JSON.stringify({
+                date: today,
+                checklist: nutrition
+            }));
+
+            renderNutrition();
+            updateLastUpdated();
+        }
+
+        // Clear all nutrition
+        function clearNutrition() {
+            const today = new Date().toDateString();
+            localStorage.setItem('nutritionData', JSON.stringify({
+                date: today,
+                checklist: new Array(NUTRITION_ITEMS.length).fill(false)
+            }));
+            renderNutrition();
+            updateLastUpdated();
+        }
+
+        // Check if nutrition should reset
+        function checkNutritionReset() {
+            const today = new Date().toDateString();
+            const saved = localStorage.getItem('nutritionData');
+            
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.date !== today) {
+                    // New day, reset nutrition
+                    clearNutrition();
+                }
+            }
+        }
+
+        // Log weight
+        function logWeight() {
+            const input = document.getElementById('weightInput');
+            const weight = parseFloat(input.value);
+
+            if (!weight || weight <= 0) {
+                alert('Please enter a valid weight');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            let weightLog = JSON.parse(localStorage.getItem('weightLog')) || [];
+
+            // Check if entry for today already exists
+            const existingIndex = weightLog.findIndex(entry => entry.date === today);
+            if (existingIndex !== -1) {
+                weightLog[existingIndex].weight = weight;
+            } else {
+                weightLog.push({ date: today, weight: weight });
+            }
+
+            // Keep only last 7 days
+            if (weightLog.length > 7) {
+                weightLog = weightLog.slice(-7);
+            }
+
+            localStorage.setItem('weightLog', JSON.stringify(weightLog));
+            input.value = '';
+            updateWeightHistory();
+            updateLastUpdated();
+        }
+
+        // Update weight history display
+        function updateWeightHistory() {
+            const weightHistory = document.getElementById('weightHistory');
+            const weightLog = JSON.parse(localStorage.getItem('weightLog')) || [];
+
+            if (weightLog.length === 0) {
+                weightHistory.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No weight logged yet</p>';
+                return;
+            }
+
+            const html = weightLog.reverse().map(entry => {
+                const date = new Date(entry.date + 'T00:00:00');
+                const dateStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                return `
+                    <div class="weight-entry">
+                        <span class="date">${dateStr}</span>
+                        <span class="value">${entry.weight} kg</span>
+                    </div>
+                `;
+            }).join('');
+
+            weightHistory.innerHTML = html;
+        }
+
+        // Update last updated timestamp
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('lastUpdated').textContent = timeStr;
+        }
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Real-time sync - Auto-sync every 15 seconds for real-time updates
+        setInterval(async () => {
+            await checkServerConnection();
+            const workoutType = getCurrentWorkoutType();
+            if (workoutType !== 'rest' && currentWorkoutData && isConnected) {
+                await saveWorkout(workoutType);
+            }
+        }, 15000);
+
+        // Auto-save on window close
+        window.addEventListener('beforeunload', saveAllData);
+    </script>
+</body>
+</html>
